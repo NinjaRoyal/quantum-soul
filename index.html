@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum Soul</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main class="studio" id="lockScreen">
+        <div class="quantum-logo">
+    <svg viewBox="0 0 320 110" width="100%">
+        <circle cx="160" cy="55" r="28"
+            stroke="#7447bb" fill="none"/>
+
+        <circle cx="160" cy="55" r="37"
+            stroke="#00d9ff" fill="none"
+            stroke-dasharray="4 7"/>
+
+        <ellipse cx="160" cy="55" rx="60" ry="18"
+            transform="rotate(-25 160 55)"
+            stroke="#5776ba" fill="none"/>
+
+        <circle cx="160" cy="55" r="13"
+            fill="#00d9ff" opacity="0.12"/>
+
+        <circle cx="160" cy="55" r="6"
+            fill="#c5edff"/>
+    </svg>
+</div>
+        <p class="tag">CLASSIFIED EXPERIENCE</p>
+        <h1>QUANTUM SOUL</h1>
+        <p class="subtitle">A universe waiting to be unlocked.</p>
+
+        <div class="panel">
+            <h2>Access Required</h2>
+
+            <input type="password" id="unlockPassword"
+                   placeholder="Enter your secret key">
+
+            <button id="unlockBtn">
+                INITIALIZE EXPERIENCE
+            </button>
+
+            <p id="status" role="status"></p>
+        </div>
+    </main>
+
+    <canvas id="quantumCanvas" hidden></canvas>
+
+    <script type="module" src="main.js"></script>
+
+</body>
+</html>

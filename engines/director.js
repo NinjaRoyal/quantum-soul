@@ -1,0 +1,17 @@
+export function createDirector(){
+ const duration=106000, starts=[0,28000,57200], ends=[30000,59200,88800];
+ const tracks=['butterfly','sakura','finale'].map(n=>{const a=new Audio(new URL('../assets/audio/'+n+'.mp3',import.meta.url));a.preload='auto';return a;});
+ let elapsed=0,previous=null,paused=false,muted=false,volume=.75;
+ document.getElementById('quantumDirector')?.remove();
+ const panel=document.createElement('div');panel.id='quantumDirector';panel.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:10px;width:max-content;max-width:94vw;background:#080d19dd;border:1px solid #40506a;border-radius:14px;z-index:9999;color:#dbeafe;font:11px monospace;transition:opacity .5s';
+ const label=document.createElement('span');panel.append(label);
+ function button(text,fn){const b=document.createElement('button');b.textContent=text;b.style.cssText='width:auto;margin:0;padding:8px;background:#172239;color:#dbeafe;border:1px solid #40506a;border-radius:7px;cursor:pointer;font:11px monospace';b.onclick=fn;panel.append(b);return b;}
+ const pending=new Set();let blocked=false;
+ function sync(force=false){tracks.forEach((a,i)=>{const pos=(elapsed-starts[i])/1000;const active=elapsed>=starts[i]&&elapsed<ends[i];const fadeIn=i===0?Math.min(1,pos/.8):Math.min(1,pos/2);const fadeOut=Math.min(1,(ends[i]-elapsed)/(i===2?1800:2000));a.volume=Math.max(0,Math.min(1,volume*fadeIn*fadeOut));a.muted=muted;if(!active||paused){a.pause();return;}if(a.readyState&& (force||Math.abs(a.currentTime-pos)>.35))a.currentTime=Math.max(0,pos);if(a.paused&&!pending.has(a)&&!blocked){pending.add(a);a.play().catch(()=>{blocked=true;sound.textContent='ENABLE AUDIO';}).finally(()=>pending.delete(a));}});}
+ function seek(t){elapsed=t;previous=null;paused=false;pause.textContent='PAUSE';blocked=false;sync(true);}
+ button('REPLAY',()=>seek(0));const pause=button('PAUSE',()=>{paused=!paused;pause.textContent=paused?'PLAY':'PAUSE';blocked=false;sync(true);});button('SKIP',()=>seek(65000));button('FULLSCREEN',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){console.warn(e);}});button('LOCK',()=>location.reload());const sound=button('MUTE',()=>{if(blocked){blocked=false;muted=false;}else muted=!muted;sound.textContent=muted?'SOUND ON':'MUTE';sync(true);});
+ const slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=100;slider.value=75;slider.title='Volume';slider.setAttribute('aria-label','Volume');slider.style.width='70px';slider.oninput=()=>{volume=Number(slider.value)/100;sync();};panel.append(slider);document.body.append(panel);
+ let timer;function show(){panel.style.opacity='1';clearTimeout(timer);timer=setTimeout(()=>{if(!panel.matches(':hover')&&!panel.contains(document.activeElement))panel.style.opacity='.12';},3500);}for(const e of ['pointermove','pointerdown','keydown'])document.addEventListener(e,show);show();
+ function tick(now){if(previous!==null&&!paused)elapsed=Math.min(duration,elapsed+Math.min(100,now-previous));previous=now;sync();label.textContent=(elapsed<28000?'BUTTERFLY WORLD':elapsed<57200?'MOONLIT SAKURA':elapsed<82000?'ENCHANTED FINALE':elapsed<91000?'SIMULATION COMPLETE':'CRIMSON BLOOM')+' // '+Math.floor(elapsed/duration*100)+'%';return elapsed;}
+ return {tick};
+}
